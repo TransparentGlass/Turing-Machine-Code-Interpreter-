@@ -10,6 +10,7 @@ import java.util.Set;
 public class Parser {
     private final List<Token> tokens;
     private int current = 0;
+    private Map<String, Integer> labelTable;
 
     Parser(List<Token> tokens) {
         this.tokens = tokens;
@@ -44,7 +45,7 @@ public class Parser {
         }
 
         // check for duplicate labels
-        Map<String, Integer> labelTable = new HashMap<>();
+        this.labelTable = new HashMap<>();
         Set<String> declaredLabels = new HashSet<>();
 
         for (int i = 0; i < statements.size(); i++) {
@@ -60,7 +61,7 @@ public class Parser {
                 }
 
                 declaredLabels.add(labelName);
-                labelTable.put(labelName, i);
+                this.labelTable.put(labelName, i);
             }
         }
 
@@ -116,7 +117,7 @@ public class Parser {
         return new ConditionalNode(symbolToken.getLexeme(), cmd, symbolToken.getLine());
     }
 
-    // command -> WRITE SYMBOL| LEFT | RIGHT | HALT | GOTO LABEL
+    // command -> WRITE SYMBOL| LEFT | RIGHT | HALT | GOTO
     private CommandNode parse_command() {
         int commandLine = peek().getLine();
         if (match(TokenType.WRITE)) {
@@ -152,6 +153,10 @@ public class Parser {
             }
         }
         return false;
+    }
+
+    public Map<String, Integer> getLabelTable(){
+        return this.labelTable;
     }
 
     private List<CommandNode> getGotoNodes(ASTNode node) {
