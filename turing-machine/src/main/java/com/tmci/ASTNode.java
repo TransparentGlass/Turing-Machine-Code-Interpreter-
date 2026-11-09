@@ -43,7 +43,7 @@ class ConditionalNode extends ASTNode {
 }
 
 class CommandNode extends ASTNode {
-    final String commandType; // "WRITE", "LEFT", "RIGHT", "HALT", "GOTO LABEL"
+    final String commandType; // "WRITE", "LEFT", "RIGHT", "HALT", "GOTO"
     final String symbol;      // null if not WRITE
     final String targetLabel; // null if not GOTO
     CommandNode(String commandType, String symbol, String targetlabel, int line) {
