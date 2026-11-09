@@ -1,4 +1,4 @@
-package com.tmci;
+package com.tmci.runtime;
 
 public class Turing_Machine {
     private cell head;
@@ -9,7 +9,7 @@ public class Turing_Machine {
         this.current = this.head;
     }
 
-    Turing_Machine(String input) {
+    public Turing_Machine(String input) {
         if (input == null || input.isEmpty()) {
             this.head = new cell();
             this.current = this.head;
@@ -58,30 +58,5 @@ public class Turing_Machine {
 
     public cell getHead(){
         return this.head;
-    }
-}
-
-class cell {
-    public cell left;
-    public cell right;
-    private char data = '_';
-
-    cell(char c) {
-        data = c;
-        left = null;
-        right = null;
-    }
-
-    cell() {
-        left = null;
-        right = null;
-    }
-
-    public void write(char c) {
-        this.data = c;
-    }
-
-    public char read() {
-        return this.data;
     }
 }

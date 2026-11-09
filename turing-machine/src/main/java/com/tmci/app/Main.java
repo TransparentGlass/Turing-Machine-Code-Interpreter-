@@ -1,4 +1,4 @@
-package com.tmci;
+package com.tmci.app;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -7,6 +7,9 @@ import java.nio.charset.Charset;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.List;
+
+import com.tmci.lexer.Scanner;
+import com.tmci.lexer.Token;
 
 public class Main {
     static boolean hadError = false;

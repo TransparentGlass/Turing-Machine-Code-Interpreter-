@@ -7,6 +7,10 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
+import com.tmci.lexer.Scanner;
+import com.tmci.lexer.Token;
+import com.tmci.lexer.TokenType;
+
 class ScannerTest {
 
     @Test

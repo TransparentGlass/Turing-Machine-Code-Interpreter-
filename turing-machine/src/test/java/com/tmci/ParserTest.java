@@ -7,6 +7,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
+import com.tmci.lexer.Scanner;
+import com.tmci.parser.ASTNode;
+import com.tmci.parser.CommandNode;
+import com.tmci.parser.ConditionalNode;
+import com.tmci.parser.LabelDeclNode;
+import com.tmci.parser.Parser;
+import com.tmci.parser.ProgramNode;
+
 class ParserTest {
 
         @Test

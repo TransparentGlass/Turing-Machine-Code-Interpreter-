@@ -1,4 +1,4 @@
-package com.tmci;
+package com.tmci.parser;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -7,12 +7,15 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import com.tmci.lexer.Token;
+import com.tmci.lexer.TokenType;
+
 public class Parser {
     private final List<Token> tokens;
     private int current = 0;
     private Map<String, Integer> labelTable;
 
-    Parser(List<Token> tokens) {
+    public Parser(List<Token> tokens) {
         this.tokens = tokens;
     }
 

@@ -12,6 +12,17 @@ import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 
+import com.tmci.lexer.Scanner;
+import com.tmci.parser.ASTNode;
+import com.tmci.parser.CommandNode;
+import com.tmci.parser.ConditionalNode;
+import com.tmci.parser.LabelDeclNode;
+import com.tmci.parser.Parser;
+import com.tmci.parser.ProgramNode;
+import com.tmci.runtime.Execute;
+import com.tmci.runtime.Turing_Machine;
+import com.tmci.runtime.cell;
+
 class ExecuteTest {
 
     @Test

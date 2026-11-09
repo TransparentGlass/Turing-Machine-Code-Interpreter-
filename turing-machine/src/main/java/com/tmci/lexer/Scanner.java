@@ -1,12 +1,11 @@
-package com.tmci;
+package com.tmci.lexer;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
-
-import static com.tmci.TokenType.*;
+import static com.tmci.lexer.TokenType.*;
 
 public class Scanner {
     private final String source;
