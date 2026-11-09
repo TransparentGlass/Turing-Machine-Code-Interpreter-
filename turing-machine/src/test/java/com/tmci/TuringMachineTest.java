@@ -10,15 +10,16 @@ class TuringMachineTest {
     void defaultMachineStartsWithBlankHead() {
         Turing_Machine machine = new Turing_Machine();
 
-        assertEquals('_', machine.head.read());
+        assertEquals('_', machine.read());
     }
 
     @Test
     void stringConstructorBuildsTapeInOrder() {
         Turing_Machine machine = new Turing_Machine("AB");
 
-        assertEquals('A', machine.head.read());
-        assertEquals('B', machine.head.right.read());
+        assertEquals('A', machine.read());
+        assertEquals('B', machine.moveRight().read());
+        assertEquals('_', machine.moveRight().read());
     }
 
     @Test 
