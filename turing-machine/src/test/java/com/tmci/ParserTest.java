@@ -48,6 +48,30 @@ class ParserTest {
         }
 
         @Test
+        void parsesAppendOneProgram() {
+                ProgramNode program = assertInstanceOf(
+                                ProgramNode.class,
+                                parse("""
+                                                scan: IF _ GOTO append
+                                                RIGHT
+                                                GOTO scan
+                                                append: WRITE 1
+                                                HALT
+                                                """));
+
+                assertEquals(5, program.statements.size());
+                LabelDeclNode scan = assertInstanceOf(LabelDeclNode.class, program.statements.get(0));
+                ConditionalNode condition = assertInstanceOf(ConditionalNode.class, scan.expression);
+                assertEquals("_", condition.symbol);
+                assertCommand(condition.command, "GOTO", null, "append");
+                assertCommand((CommandNode) program.statements.get(1), "RIGHT", null, null);
+                assertCommand((CommandNode) program.statements.get(2), "GOTO", null, "scan");
+                LabelDeclNode append = assertInstanceOf(LabelDeclNode.class, program.statements.get(3));
+                assertCommand((CommandNode) append.expression, "WRITE", "1", null);
+                assertCommand((CommandNode) program.statements.get(4), "HALT", null, null);
+        }
+
+        @Test
         void rejectsEmptyProgram() {
                 RuntimeException exception = assertThrows(RuntimeException.class, () -> parse(""));
 

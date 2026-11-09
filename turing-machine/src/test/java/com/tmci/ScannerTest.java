@@ -96,6 +96,32 @@ class ScannerTest {
     }
 
     @Test
+    void scansAppendOneProgram() {
+        String source = """
+                scan: IF _ GOTO append
+                RIGHT
+                GOTO scan
+                append: WRITE 1
+                HALT
+                """;
+
+        List<Token> tokens = new Scanner(source).scanTokens();
+
+        assertToken(tokens.get(0), TokenType.IDENTIFIER, "scan", "scan", 1);
+        assertToken(tokens.get(1), TokenType.IF, "IF", "IF", 1);
+        assertToken(tokens.get(2), TokenType.SYMBOL, "_", "_", 1);
+        assertToken(tokens.get(3), TokenType.GOTO, "GOTO", "GOTO", 1);
+        assertToken(tokens.get(4), TokenType.LABEL, "append", "append", 1);
+        assertToken(tokens.get(6), TokenType.RIGHT, "RIGHT", "RIGHT", 2);
+        assertToken(tokens.get(8), TokenType.GOTO, "GOTO", "GOTO", 3);
+        assertToken(tokens.get(9), TokenType.LABEL, "scan", "scan", 3);
+        assertToken(tokens.get(11), TokenType.IDENTIFIER, "append", "append", 4);
+        assertToken(tokens.get(12), TokenType.WRITE, "WRITE", "WRITE", 4);
+        assertToken(tokens.get(13), TokenType.SYMBOL, "1", "1", 4);
+        assertToken(tokens.get(15), TokenType.HALT, "HALT", "HALT", 5);
+    }
+
+    @Test
     void rejectsIdentifiersStartingWithUnderscore() {
         RuntimeException exception = assertThrows(
                 RuntimeException.class,
