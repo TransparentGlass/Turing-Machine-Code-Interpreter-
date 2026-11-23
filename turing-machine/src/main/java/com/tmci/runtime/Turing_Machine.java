@@ -29,11 +29,13 @@ public class Turing_Machine {
     }
 
     public void print(){
-        cell current = this.head;
-        while (current != null){
-            System.out.print(current.read());
-            current = current.right;
+        cell now = this.head;
+        while (now != null){
+            System.out.print(now.read());
+            now = now.right;
         } 
+
+        System.out.print("\n");
     }
 
     public cell moveRight(){

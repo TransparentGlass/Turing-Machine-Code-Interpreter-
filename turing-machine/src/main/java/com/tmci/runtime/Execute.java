@@ -35,21 +35,23 @@ public class Execute {
         this.status = ExecutionStatus.RUNNING;
 
         while (status == ExecutionStatus.RUNNING) {
-            if (ip >= statements.size()) {
+            if (ip >= this.statements.size()) {
                 throw error(ExecutionStatus.ERROR, "Runtime Error: Reached end of program without executing HALT.");
             }
 
-            ASTNode currAstNode = statements.get(ip);
+            ASTNode currAstNode = this.statements.get(ip);
 
             executeStatement(currAstNode);
             CURRENT_STEP++;
-
             // 3. Check step limit AFTER execution so HALT on exact limit step takes
             // precedence
             if (status == ExecutionStatus.RUNNING && CURRENT_STEP >= MAX_EXECUTION_STEPS) {
                 throw error(ExecutionStatus.LIMIT_REACHED, "Runtime Error: MAX STEP LIMIT REACHED");
             }
         }
+
+        printResult();
+        printSteps();
     }
 
     private RuntimeException error(ExecutionStatus status, String msg) {
@@ -57,7 +59,7 @@ public class Execute {
         return new RuntimeException(msg);
     }
 
-    private void executeStatement(ASTNode node) {
+    protected void executeStatement(ASTNode node) {
         if (node instanceof LabelDeclNode labelDeclNode) {
             node = labelDeclNode.expression;
         }
@@ -112,8 +114,37 @@ public class Execute {
         }
 
     }
+
+    private int getSteps(){
+        return this.CURRENT_STEP;
+    }
+
+    protected void printResult() {
+        this.tape.print();
+    }
+
+    protected void printSteps(){
+        System.out.println("Total of: " + getSteps() + " steps");
+    }
+
+    protected void setExecutionStatus(ExecutionStatus s){
+        this.status = s;
+    }
+
+    protected ExecutionStatus getExecutionStatus(){
+        return this.status;
+    }
+
+    protected void setIp(int ip){
+        this.ip = ip;
+    }
+
+    protected int getIp(){
+        return this.ip;
+    }
+
+    protected void setTape(String tape){
+        this.tape = new Turing_Machine(tape);
+    }
 }
 
-enum ExecutionStatus {
-    RUNNING, ERROR, SUCCESS, LIMIT_REACHED, IDLE
-}
