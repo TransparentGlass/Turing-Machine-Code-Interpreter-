@@ -1,4 +1,4 @@
-package com.tmci;
+package com.tmci.lexer;
 
 public class Token {
     private final TokenType type;

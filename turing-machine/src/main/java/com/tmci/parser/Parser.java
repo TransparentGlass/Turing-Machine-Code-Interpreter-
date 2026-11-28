@@ -1,4 +1,4 @@
-package com.tmci;
+package com.tmci.parser;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -7,12 +7,15 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import com.tmci.lexer.Token;
+import com.tmci.lexer.TokenType;
+
 public class Parser {
     private final List<Token> tokens;
     private int current = 0;
     private Map<String, Integer> labelTable;
 
-    Parser(List<Token> tokens) {
+    public Parser(List<Token> tokens) {
         this.tokens = tokens;
     }
 
@@ -113,7 +116,17 @@ public class Parser {
     // conditional -> IF SYMBOL command
     private ASTNode parse_conditionals() {
         Token symbolToken = consume(TokenType.SYMBOL, "Expected symbol after IF");
-        CommandNode cmd = parse_command();
+        Token gotoToken = peek();
+        if (!check(TokenType.GOTO)) {
+            throw new RuntimeException(
+                    "IF condition must be followed by GOTO and a label (at line "
+                            + gotoToken.getLine() + ")");
+        }
+        advance();
+        Token labelToken = consume(TokenType.LABEL,
+                "Expected a label after IF " + symbolToken.getLexeme() + " GOTO");
+        CommandNode cmd = new CommandNode("GOTO", null, labelToken.getLexeme(),
+                gotoToken.getLine());
         return new ConditionalNode(symbolToken.getLexeme(), cmd, symbolToken.getLine());
     }
 

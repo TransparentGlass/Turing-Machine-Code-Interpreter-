@@ -1,4 +1,4 @@
-package com.tmci;
+package com.tmci.lexer;
 
 public enum TokenType {
     LABEL, SYMBOL, IDENTIFIER, NEWLINE,

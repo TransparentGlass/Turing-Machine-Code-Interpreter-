@@ -7,14 +7,25 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
+import com.tmci.lexer.Scanner;
+import com.tmci.parser.ASTNode;
+import com.tmci.parser.CommandNode;
+import com.tmci.parser.ConditionalNode;
+import com.tmci.parser.LabelDeclNode;
+import com.tmci.parser.Parser;
+import com.tmci.parser.ProgramNode;
+
 class ParserTest {
 
         @Test
         void parsesLabelsConditionalsCommandsAndGoto() {
                 String source = """
-                                start_state: IF 0 WRITE 1
-                                IF _ LEFT
-                                IF 1 RIGHT
+                                start_state: IF 0 GOTO write
+                                IF _ GOTO left
+                                IF 1 GOTO right
+                                write: WRITE 1
+                                left: LEFT
+                                right: RIGHT
                                 GOTO next_state
                                 next_state: HALT
                                 """;
@@ -22,26 +33,26 @@ class ParserTest {
                 ASTNode result = new Parser(new Scanner(source).scanTokens()).parse_program();
                 ProgramNode program = assertInstanceOf(ProgramNode.class, result);
 
-                assertEquals(5, program.statements.size());
+                assertEquals(8, program.statements.size());
 
                 LabelDeclNode startState = assertInstanceOf(LabelDeclNode.class, program.statements.get(0));
                 assertEquals("start_state", startState.label);
                 ConditionalNode writeCondition = assertInstanceOf(ConditionalNode.class, startState.expression);
                 assertEquals("0", writeCondition.symbol);
-                assertCommand(writeCondition.command, "WRITE", "1", null);
+                assertCommand(writeCondition.command, "GOTO", null, "write");
 
                 ConditionalNode leftCondition = assertInstanceOf(ConditionalNode.class, program.statements.get(1));
                 assertEquals("_", leftCondition.symbol);
-                assertCommand(leftCondition.command, "LEFT", null, null);
+                assertCommand(leftCondition.command, "GOTO", null, "left");
 
                 ConditionalNode rightCondition = assertInstanceOf(ConditionalNode.class, program.statements.get(2));
                 assertEquals("1", rightCondition.symbol);
-                assertCommand(rightCondition.command, "RIGHT", null, null);
+                assertCommand(rightCondition.command, "GOTO", null, "right");
 
-                CommandNode gotoCommand = assertInstanceOf(CommandNode.class, program.statements.get(3));
+                CommandNode gotoCommand = assertInstanceOf(CommandNode.class, program.statements.get(6));
                 assertCommand(gotoCommand, "GOTO", null, "next_state");
 
-                LabelDeclNode nextState = assertInstanceOf(LabelDeclNode.class, program.statements.get(4));
+                LabelDeclNode nextState = assertInstanceOf(LabelDeclNode.class, program.statements.get(7));
                 assertEquals("next_state", nextState.label);
                 CommandNode haltCommand = assertInstanceOf(CommandNode.class, nextState.expression);
                 assertCommand(haltCommand, "HALT", null, null);
@@ -122,9 +133,9 @@ class ParserTest {
         void rejectsWriteWithMissingSymbolAtEndOfFile() {
                 RuntimeException exception = assertThrows(
                                 RuntimeException.class,
-                                () -> parse("IF 0 WRITE"));
+                                () -> parse("IF 0"));
 
-                assertTrue(exception.getMessage().contains("Expected symbol next to WRITE"));
+                assertTrue(exception.getMessage().contains("IF condition"));
         }
 
         @Test
@@ -169,7 +180,7 @@ class ParserTest {
                                 RuntimeException.class,
                                 () -> parse("IF 0"));
 
-                assertTrue(exception.getMessage().contains("Unexpected expression or command token"));
+                assertTrue(exception.getMessage().contains("IF condition"));
         }
 
         @Test
@@ -226,7 +237,7 @@ class ParserTest {
                                 RuntimeException.class,
                                 () -> parse("IF 0 IF 1 LEFT"));
 
-                assertTrue(exception.getMessage().contains("Unexpected expression or command token"));
+                assertTrue(exception.getMessage().contains("IF condition"));
         }
 
         @Test

@@ -1,112 +1,149 @@
-# Turing Machine Code Interpreter
+# Turing Machine Tape Simulator
 
-This project is a Java interpreter for a small Turing-machine instruction
-language. The project currently includes a scanner, parser, abstract syntax
-tree classes, and a basic Turing-machine model.
+A Java command-line Turing tape simulator for the Automata Theory individual
+project. It validates and executes an assembly-like program on a dynamically
+expanding tape and provides Step, Run, and Reset operations.
 
-## Current progress
+## Features
 
-### Scanner
+- Lexical scanning with source-line tracking
+- Recursive-descent parsing and AST construction
+- Conditional instructions based on the symbol under the tape head
+- Labels and `GOTO` jumps
+- Tape `LEFT`, `RIGHT`, `WRITE`, `IF`, `GOTO`, and `HALT` operations
+- Runtime validation for the step limit and missing `HALT`
+- Interactive terminal debugger with Step, Run, and Reset controls
+- JUnit 5 test coverage for the lexer, parser, runtime, and Turing-machine model
 
-The scanner converts source text into tokens and tracks source line numbers.
-It currently supports:
+## Requirements
 
-- Keywords: `IF`, `WRITE`, `LEFT`, `RIGHT`, `GOTO`, and `HALT`
-- Single-character non-whitespace tape symbols, such as `0`, `_`, `!`, or `?`
-- Identifiers written with a trailing colon, such as `start_state:` or `a:`
-- Label tokens used as jump targets, such as `next_state`
-- `NEWLINE` tokens for enforcing one instruction per line
-- Spaces, tabs, carriage returns, and blank lines
-- An `EOF` token at the end of input
+- Java 21 or later
+- Maven 3.8 or later
 
-The scanner rejects:
+## Build and test
 
-- Unsupported comment markers such as `#`
-- Unsupported quoted text
-- Reserved keywords used as identifiers, such as `HALT:`
-- Invalid labels that do not match `[A-Za-z][A-Za-z0-9_]*`
+From the repository root:
 
-### Parser
+```bash
+cd turing-machine
+mvn test
+```
 
-The parser consumes scanner tokens and builds an abstract syntax tree.
-Supported structures include:
+Useful targeted test commands:
 
-- Label declarations:
+```bash
+mvn -Dtest=ScannerTest test
+mvn -Dtest=ScannerFunctionTest test
+mvn -Dtest=ParserTest test
+mvn -Dtest=TuringMachineTest test
+mvn -Dtest=ExecuteTest test
+mvn -Dtest=DebugTest test
+```
 
-  ```text
-  start_state: HALT
-  ```
+## Language syntax
 
-- Conditional commands:
+Commands must use uppercase keywords. Blank lines and surrounding whitespace
+are allowed. Each line contains at most one instruction.
 
-  ```text
-  IF 0 WRITE 1
-  IF _ LEFT
-  IF 1 RIGHT
-  ```
+```text
+LABEL: IF SYMBOL COMMAND
+LABEL: COMMAND
+COMMAND
+GOTO LABEL
+HALT
+```
 
-- Direct commands: `WRITE`, `LEFT`, `RIGHT`, and `HALT`
-- Jump commands:
+### Labels
 
-  ```text
-  GOTO next_state
-  ```
+Labels match `[A-Za-z][A-Za-z0-9_]*`, are case-sensitive, and must be unique.
+A label may prefix an instruction on the same line.
 
-- One instruction per line; multiple instructions on one line are rejected
-- Optional labels must appear before an instruction on the same line
-- Label-only lines are rejected
-- Empty and whitespace-only program detection
-- Syntax errors for missing symbols, missing commands, missing jump targets,
-  invalid command ordering, and incomplete statements at end of input
+```text
+start: RIGHT
+next_state: IF 1 WRITE 0
+```
 
-The parser currently produces AST nodes for programs, label declarations,
-conditionals, and commands. Every AST node records its source line through
-`ASTNode#getLine()`, allowing validation errors to identify the relevant
-instruction.
+A label without an instruction is invalid.
 
-The parser also validates:
+### Commands
 
-- Duplicate label declarations
-- Undefined `GOTO` targets
-- Case-sensitive label names
-- Forward jump targets after the complete program is parsed
+| Command | Meaning |
+|---|---|
+| `WRITE symbol` | Writes one character to the current tape cell |
+| `LEFT` | Moves the tape head one cell left |
+| `RIGHT` | Moves the tape head one cell right |
+| `IF symbol COMMAND` | Executes `COMMAND` only when the tape head reads `symbol` |
+| `GOTO label` | Continues execution at the named label |
+| `HALT` | Stops execution successfully |
 
-### Input rules
-
-- Commands must be uppercase.
-- Labels must match `[A-Za-z][A-Za-z0-9_]*`.
-- Labels are case-sensitive and must be unique.
-- Every `GOTO` target must be declared.
-- A symbol argument is exactly one non-whitespace character.
-- Quoted strings are not supported.
-- Comments are not supported and are rejected.
-- Leading/trailing whitespace and blank lines are ignored.
-
-Execution is not implemented yet. Runtime behavior such as step counting,
-HALT handling, tape movement, and falling past the final instruction remains
-part of the execution stage.
+`WRITE` and `IF` use exactly one non-whitespace character as their symbol.
+Quoted strings and comments are not supported.
 
 ## Example program
 
-```text
-start_state: IF 0 WRITE 1
-IF _ LEFT
-IF 1 RIGHT
-GOTO next_state
-next_state: HALT
-```
-
-Each instruction must be on its own line. A one-character label is valid:
+The following program appends `1` to the end of a binary tape:
 
 ```text
-a: RIGHT
+scan: IF _ GOTO append
+RIGHT
+GOTO scan
+append: WRITE 1
+HALT
 ```
 
-but a label without an instruction is invalid:
+The repository contains this example at
+`turing-machine/src/test/java/com/tmci/test_turing.txt`.
 
-```text
-a:
+## Running the application
+
+Compile and run from `turing-machine/`:
+
+```bash
+mvn package
+java -cp target/classes com.tmci.app.Main <program-file> <input-tape> [step-limit]
 ```
+
+Example:
+
+```bash
+java -cp target/classes com.tmci.app.Main src/test/java/com/tmci/test_turing.txt 101 10000
+```
+
+An explicitly empty input is supported with `-`:
+
+```bash
+java -cp target/classes com.tmci.app.Main src/test/java/com/tmci/test_turing.txt - 10000
+```
+
+Running `Main` with no arguments opens interactive prompts for the program
+file, input tape, and positive step limit.
+
+The input tape must contain no whitespace. The first character is at position
+0, `_` represents an existing blank cell, and other unvisited cells are blank.
+The program file must be plain text.
+
+The debugger accepts:
+
+- `s` or `q` - step once
+- `w` - run the complete program
+- `e` - reset to the initial tape and instruction pointer
+- `r` - stop the debugger
+ 
+Reset is required after HALT, an error, or reaching the step limit.
+
+## Runtime behavior
+
+- Execution has a maximum of 10,000 steps.
+- Reaching the end of the program without `HALT` raises a runtime error.
+- Reaching the execution step limit raises a runtime error.
+- Moving right past the final initialized cell creates a blank `_` cell.
+- `LEFT` at position 0 stays at position 0 and counts as one step.
+- `HALT` leaves the tape, head, and program counter on HALT.
+- The program counter keeps advancing for ordinary instructions and jumps to
+  a label for `GOTO`.
+- After terminal status, execution is disabled until Reset.
+- Input tape values are read from left to right, with the head starting on
+  the first cell.
 
 ## Project structure
 
@@ -115,40 +152,31 @@ turing-machine/
 ├── pom.xml
 └── src/
     ├── main/java/com/tmci/
-    │   ├── Scanner.java
-    │   ├── Parser.java
-    │   ├── Token.java
-    │   ├── TokenType.java
-    │   └── ASTNode.java
+    │   ├── app/
+    │   │   ├── Main.java
+    │   │   └── debug.java
+    │   ├── lexer/
+    │   │   ├── Scanner.java
+    │   │   ├── Token.java
+    │   │   └── TokenType.java
+    │   ├── parser/
+    │   │   ├── ASTNode.java
+    │   │   ├── CommandNode.java
+    │   │   ├── ConditionalNode.java
+    │   │   ├── LabelDeclNode.java
+    │   │   ├── Parser.java
+    │   │   └── ProgramNode.java
+    │   └── runtime/
+    │       ├── Execute.java
+    │       ├── ExecutionStatus.java
+    │       ├── Turing_Machine.java
+    │       └── cell.java
     └── test/java/com/tmci/
-        ├── ScannerTest.java
+        ├── DebugTest.java
+        ├── ExecuteTest.java
         ├── ParserTest.java
-        └── TuringMachineTest.java
+        ├── ScannerFunctionTest.java
+        ├── ScannerTest.java
+        ├── TuringMachineTest.java
+        └── test_turing.txt
 ```
-
-## Running tests
-
-The project targets Java 21 and uses Maven with JUnit 5.
-
-Run all tests from the `turing-machine` directory:
-
-```bash
-mvn test
-```
-
-Run scanner tests only:
-
-```bash
-mvn -Dtest=ScannerTest test
-```
-
-Run parser tests only:
-
-```bash
-mvn -Dtest=ParserTest test
-```
-
-The test suite includes scanner and parser edge cases for empty programs,
-invalid characters, malformed symbols, missing arguments, invalid command
-ordering, label-only statements, duplicate labels, and undefined jump
-targets.

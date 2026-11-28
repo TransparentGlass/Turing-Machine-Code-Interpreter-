@@ -12,6 +12,17 @@ import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 
+import com.tmci.lexer.Scanner;
+import com.tmci.parser.ASTNode;
+import com.tmci.parser.CommandNode;
+import com.tmci.parser.ConditionalNode;
+import com.tmci.parser.LabelDeclNode;
+import com.tmci.parser.Parser;
+import com.tmci.parser.ProgramNode;
+import com.tmci.runtime.Execute;
+import com.tmci.runtime.Turing_Machine;
+import com.tmci.runtime.cell;
+
 class ExecuteTest {
 
     @Test
@@ -128,7 +139,8 @@ class ExecuteTest {
 
         invokeCommand(execute, "LEFT", null, null);
 
-        assertThrows(NullPointerException.class, () -> tape(execute).read());
+        assertEquals('A', tape(execute).read());
+        assertEquals(0, tape(execute).getHeadPosition());
     }
 
     @Test
@@ -180,6 +192,94 @@ class ExecuteTest {
         assertEquals("1", tapeContents(execute, 1));
         assertEquals(0, headPosition(execute));
         assertEquals(3, integerField(execute, "CURRENT_STEP"));
+    }
+
+    @Test
+    void haltOnTheExactFinalStepIsHaltedNotLimited() {
+        Execute execute = new Execute(
+                List.of(command("HALT", null, null)),
+                Map.of(),
+                "_",
+                1);
+
+        execute.run();
+
+        assertEquals(com.tmci.runtime.ExecutionStatus.HALTED, execute.getStatus());
+        assertEquals(1, execute.getStepCount());
+    }
+
+    @Test
+    void loopingProgramAtTheLimitIsLimitReached() {
+        Execute execute = new Execute(
+                List.of(command("GOTO", null, "loop")),
+                Map.of("loop", 0),
+                "_",
+                3);
+
+        RuntimeException exception = assertThrows(RuntimeException.class, execute::run);
+
+        assertEquals("Runtime Error: MAX STEP LIMIT REACHED", exception.getMessage());
+        assertEquals(com.tmci.runtime.ExecutionStatus.LIMIT_REACHED, execute.getStatus());
+        assertEquals(3, execute.getStepCount());
+    }
+
+    @Test
+    void resetRestoresTapeHeadProgramCounterAndSteps() throws Exception {
+        Execute execute = new Execute(
+                List.of(command("RIGHT", null, null), command("HALT", null, null)),
+                Map.of(),
+                "A");
+
+        execute.step();
+        execute.reset();
+
+        assertEquals(0, execute.getIp());
+        assertEquals(0, execute.getStepCount());
+        assertEquals(0, tape(execute).getHeadPosition());
+        assertEquals('A', tape(execute).read());
+        assertEquals(com.tmci.runtime.ExecutionStatus.IDLE, execute.getStatus());
+    }
+
+    @Test
+    void invalidStepLimitIsRejected() {
+        assertThrows(IllegalArgumentException.class,
+                () -> new Execute(List.of(), Map.of(), "_", 0));
+    }
+
+    @Test
+    void writeErasesExistingSymbolWithoutShiftingTape() throws Exception {
+        Execute execute = new Execute(List.of(), Map.of(), "AB");
+
+        invokeCommand(execute, "WRITE", "_", null);
+
+        assertEquals("_B", tapeContents(execute, 2));
+    }
+
+    @Test
+    void stepAndRunProduceTheSameFinalConfiguration() throws Exception {
+        String source = """
+                scan: IF _ GOTO append
+                RIGHT
+                GOTO scan
+                append: WRITE 1
+                HALT
+                """;
+        Parser parser = new Parser(new Scanner(source).scanTokens());
+        ProgramNode program = (ProgramNode) parser.parse_program();
+
+        Execute stepped = new Execute(program.statements,
+                parser.getLabelTable(), "101");
+        while (!stepped.isTerminal()) {
+            stepped.step();
+        }
+
+        Execute ran = new Execute(program.statements,
+                parser.getLabelTable(), "101");
+        ran.run();
+
+        assertEquals(tapeContents(ran, 4), tapeContents(stepped, 4));
+        assertEquals(headPosition(ran), headPosition(stepped));
+        assertEquals(ran.getStepCount(), stepped.getStepCount());
     }
 
     private static Execute executeAppendOneProgram(String input) {
