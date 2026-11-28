@@ -4,149 +4,79 @@ import java.util.List;
 import java.util.Map;
 import java.util.Scanner;
 
-import com.tmci.lexer.Token;
+import com.tmci.parser.ASTNode;
 import com.tmci.runtime.Execute;
 import com.tmci.runtime.ExecutionStatus;
-import com.tmci.parser.*;;
 
-/**
- * 
- * debug
- * 
- * import execute
- * run the while loop
- * control the execute statement
- *
- */
 public class debug extends Execute {
-    private Scanner input = new Scanner(System.in);
-    private DebugStatus status;
-    private List<ASTNode> statement;
-    private String og_tape;
-    private int CURRENT_STEP = 0;
-    private String source;
+    private final Scanner input = new Scanner(System.in);
+    private DebugStatus status = DebugStatus.RUNNING;
 
-    public debug(List<ASTNode> stmt, Map<String, Integer> labelTable, String turing_machine_data, String source) {
-        super(stmt, labelTable, turing_machine_data);
-        this.statement = stmt;
-        this.og_tape = turing_machine_data;
-        this.source = source;
+    public debug(List<ASTNode> statements, Map<String, Integer> labelTable,
+                 String tape, String source) {
+        super(statements, labelTable, tape);
+    }
+
+    public debug(List<ASTNode> statements, Map<String, Integer> labelTable,
+                 String tape, int stepLimit) {
+        super(statements, labelTable, tape, stepLimit);
     }
 
     public void start() {
-        this.status = DebugStatus.RUNNING;
-        printSteps();
-        printCurrentLine();
+        printConfiguration(getNextInstruction());
 
-        while (status == DebugStatus.RUNNING && super.getExecutionStatus() != ExecutionStatus.SUCCESS) {
-            println("[ enter = step | w = run | e = reset | r = stop]");
-            super.printResult();
-            
-            String input = wait_input();
-
-            // validate
-            if (!validate_input(input)) {
-                continue;
+        while (status == DebugStatus.RUNNING) {
+            System.out.println("[s/Enter = step | w = run | e = reset | r = stop] \n");
+            String command;
+            try {
+                command = input.next();
+            } catch (RuntimeException exception) {
+                status = DebugStatus.STOPPED;
+                break;
             }
 
-            // get ip from super class;
-            ASTNode currentAstNode = this.statement.get(super.getIp());
-
-            switch (input.toLowerCase()) {
-                // case "q": // step
-                //     step(currentAstNode);
-                //     break;
-
-                case "w": // run
+            switch (command.toLowerCase()) {
+                case "w":
+                    try {
+                        run();
+                        printConfiguration(getNextInstruction());
+                    } catch (RuntimeException exception) {
+                        System.out.println(exception.getMessage());
+                        printConfiguration(getNextInstruction());
+                    }
+                    break;
+                case "e":
                     reset();
-                    println("\n---------- Run -----------");
-                    super.run();
-                    super.printSteps();
+                    status = DebugStatus.RUNNING;
+                    printConfiguration(getNextInstruction());
                     break;
-
-                case "e": // reset
-                    reset();
+                case "r":
+                    status = DebugStatus.STOPPED;
                     break;
-
-                case "r": // stop
-                    this.status = DebugStatus.STOPPED;
+                case "s":
+                case "q":
+                    if (isTerminal()) {
+                        System.out.println("Reset is required before executing again.");
+                        break;
+                    }
+                    try {
+                        step();
+                        printConfiguration(getNextInstruction());
+                    } catch (RuntimeException exception) {
+                        System.out.println(exception.getMessage());
+                        printConfiguration(getNextInstruction());
+                    }
                     break;
-
                 default:
-                    step(currentAstNode);
-                    break;
+                    System.out.println("Invalid command: " + command);
             }
-
-            
         }
-
     }
 
-    // private Map<String, Integer> extractTokenPerLine(){
-    //     int start = 0;
-    //     int current = 0;
-    //     //TODO: display the instructions getting executed
-    //     for (int i = 0; i < this.source.length(); i++){
-            
-    //     }
-    // }
-
-    private void step(ASTNode curr) {
-        super.executeStatement(curr);
-        println("\n");
-        try{
-             printCurrentLine();
-        } catch (IndexOutOfBoundsException e){
-            println("Tape Result:");
-            printResult();
-            throw super.error(super.getExecutionStatus(), "Runtime Error: Reached EOF without HALT");   
-        }
-       
-        this.CURRENT_STEP++;
-        printSteps();
+    @Override
+    protected void printSteps() {
+        System.out.println("Steps: " + getStepCount());
     }
-
-    private void reset() {
-        super.setIp(0);
-        this.CURRENT_STEP = 0;
-        super.setTape(this.og_tape);
-    }
-
-    private String wait_input() {
-        return input.nextLine();
-    }
-
-    private boolean validate_input(String s) {
-        // if (s.length() != 1) {
-        //     error("Length of input is > 1");
-        //     return false;
-        // }
-
-        if (!"wer".contains(s)) {
-            error("Invalid input");
-            return false;
-        }
-
-        return true;
-    }
-
-    private void error(String msg) {
-        System.out.println("Error: " + msg);
-    }
-
-    private void println(String msg) {
-        System.out.println(msg);
-    }
-
-    protected void printCurrentLine() {
-        System.out.println("Line: " + this.statement.get(super.getIp()).getLine());
-    }
-
-    @Override 
-    protected void printSteps(){
-        System.out.println("Step " + this.CURRENT_STEP);
-    }
-
 }
 
 enum ActionType {

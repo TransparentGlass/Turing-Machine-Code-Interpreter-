@@ -116,7 +116,17 @@ public class Parser {
     // conditional -> IF SYMBOL command
     private ASTNode parse_conditionals() {
         Token symbolToken = consume(TokenType.SYMBOL, "Expected symbol after IF");
-        CommandNode cmd = parse_command();
+        Token gotoToken = peek();
+        if (!check(TokenType.GOTO)) {
+            throw new RuntimeException(
+                    "IF condition must be followed by GOTO and a label (at line "
+                            + gotoToken.getLine() + ")");
+        }
+        advance();
+        Token labelToken = consume(TokenType.LABEL,
+                "Expected a label after IF " + symbolToken.getLexeme() + " GOTO");
+        CommandNode cmd = new CommandNode("GOTO", null, labelToken.getLexeme(),
+                gotoToken.getLine());
         return new ConditionalNode(symbolToken.getLexeme(), cmd, symbolToken.getLine());
     }
 

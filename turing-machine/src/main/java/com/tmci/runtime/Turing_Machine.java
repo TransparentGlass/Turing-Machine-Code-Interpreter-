@@ -3,21 +3,25 @@ package com.tmci.runtime;
 public class Turing_Machine {
     private cell head;
     private cell current;
+    private int headPosition;
 
     public Turing_Machine() {
         this.head = new cell();
         this.current = this.head;
+        this.headPosition = 0;
     }
 
     public Turing_Machine(String input) {
         if (input == null || input.isEmpty()) {
             this.head = new cell();
             this.current = this.head;
+            this.headPosition = 0;
             return;
         }
 
         this.head = new cell(input.charAt(0));
         this.current= this.head;
+        this.headPosition = 0;
         cell current = this.current;
 
         for (int i = 1; i < input.length(); i++) {
@@ -30,11 +34,12 @@ public class Turing_Machine {
 
     public void print(){
         cell now = this.head;
+        int index = 0;
         while (now != null){
             System.out.print(now.read());
             now = now.right;
-        } 
-
+            index++;
+        }
         System.out.print("\n");
         printCurrentHead();
     }
@@ -59,11 +64,18 @@ public class Turing_Machine {
             this.current.right = new cell();
             this.current.right.left = this.current;
         }
-        return this.current = this.current.right;
+        this.current = this.current.right;
+        this.headPosition++;
+        return this.current;
     }
 
     public cell moveLeft(){
-        return this.current = this.current.left;
+        if (headPosition == 0) {
+            return this.current;
+        }
+        this.current = this.current.left;
+        this.headPosition--;
+        return this.current;
     }
 
     public char read(){
@@ -76,5 +88,9 @@ public class Turing_Machine {
 
     public cell getHead(){
         return this.head;
+    }
+
+    public int getHeadPosition() {
+        return this.headPosition;
     }
 }

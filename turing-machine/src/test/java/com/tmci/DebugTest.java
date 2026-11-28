@@ -43,7 +43,7 @@ class DebugTest {
         debugger.start();
 
         String console = output.toString(StandardCharsets.UTF_8);
-        assertTrue(console.contains("Line: 1"));
+        assertTrue(console.contains("Next instruction line: 1"));
         assertTrue(console.contains("X"));
     }
 
@@ -55,7 +55,7 @@ class DebugTest {
         debugger.start();
 
         String console = output.toString(StandardCharsets.UTF_8);
-        assertTrue(console.contains("Line: 1"));
+        assertTrue(console.contains("Next instruction line: 1"));
         assertTrue(console.contains("A"));
     }
 
@@ -68,7 +68,7 @@ class DebugTest {
 
         String console = output.toString(StandardCharsets.UTF_8);
         assertTrue(console.contains("A"));
-        assertTrue(console.contains("There are: 2 steps"));
+        assertTrue(console.contains("Steps: 1"));
     }
 
     @Test
@@ -79,7 +79,7 @@ class DebugTest {
         debugger.start();
 
         String console = output.toString(StandardCharsets.UTF_8);
-        assertTrue(console.contains("Error: Length of input is > 1"));
+        assertTrue(console.contains("Invalid command: invalid"));
     }
 
     private void setInput(String commands) {
