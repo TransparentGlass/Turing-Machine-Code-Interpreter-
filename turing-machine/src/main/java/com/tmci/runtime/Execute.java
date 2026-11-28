@@ -83,68 +83,7 @@ public class Execute {
         status = ExecutionStatus.IDLE;
     }
 
-    public boolean isTerminal() {
-        return status == ExecutionStatus.HALTED
-                || status == ExecutionStatus.SUCCESS
-                || status == ExecutionStatus.ERROR
-                || status == ExecutionStatus.LIMIT_REACHED;
-    }
 
-    public ExecutionStatus getStatus() {
-        if (status == ExecutionStatus.SUCCESS) {
-            return ExecutionStatus.HALTED;
-        }
-        return status;
-    }
-
-    public int getIp() {
-        return ip;
-    }
-
-    public int getStepCount() {
-        return CURRENT_STEP;
-    }
-
-    public int getStepLimit() {
-        return maxExecutionSteps;
-    }
-
-    public void setStepLimit(int stepLimit) {
-        if (stepLimit <= 0) {
-            throw new IllegalArgumentException("Step limit must be a positive integer.");
-        }
-        if (CURRENT_STEP != 0) {
-            throw new IllegalStateException("Reset before changing the step limit.");
-        }
-        maxExecutionSteps = stepLimit;
-    }
-
-    public Turing_Machine getTape() {
-        return tape;
-    }
-
-    public void printConfiguration(ASTNode nextInstruction) {
-        tape.print();
-        if (nextInstruction != null) {
-            System.out.println("Next instruction line: " + nextInstruction.getLine());
-        } else {
-            System.out.println("Next instruction: none");
-        }
-        System.out.println("Steps: " + CURRENT_STEP + "\n");
-        
-    }
-
-    public ASTNode getNextInstruction() {
-        if (ip >= 0 && ip < statements.size()) {
-            return statements.get(ip);
-        }
-        return null;
-    }
-
-    protected RuntimeException error(ExecutionStatus status, String msg) {
-        this.status = status;
-        return new RuntimeException(msg);
-    }
 
     protected void executeStatement(ASTNode node) {
         if (node instanceof LabelDeclNode labelDeclNode) {
@@ -228,6 +167,70 @@ public class Execute {
 
     protected void setTape(String tape){
         this.tape = new Turing_Machine(tape);
+    }
+
+    public boolean isTerminal() {
+        return status == ExecutionStatus.HALTED
+                || status == ExecutionStatus.SUCCESS
+                || status == ExecutionStatus.ERROR
+                || status == ExecutionStatus.LIMIT_REACHED;
+    }
+
+    public ExecutionStatus getStatus() {
+        if (status == ExecutionStatus.SUCCESS) {
+            return ExecutionStatus.HALTED;
+        }
+        return status;
+    }
+
+    public int getIp() {
+        return ip;
+    }
+
+    public int getStepCount() {
+        return CURRENT_STEP;
+    }
+
+    public int getStepLimit() {
+        return maxExecutionSteps;
+    }
+
+    public void setStepLimit(int stepLimit) {
+        if (stepLimit <= 0) {
+            throw new IllegalArgumentException("Step limit must be a positive integer.");
+        }
+        if (CURRENT_STEP != 0) {
+            throw new IllegalStateException("Reset before changing the step limit.");
+        }
+        maxExecutionSteps = stepLimit;
+    }
+
+    public Turing_Machine getTape() {
+        return tape;
+    }
+
+    public void printConfiguration(ASTNode nextInstruction) {
+        
+        if (nextInstruction != null) {
+            System.out.println("Next instruction line: " + nextInstruction.getLine());
+        } else {
+            System.out.println("Next instruction: none");
+        }
+        
+        System.out.println("Steps: " + CURRENT_STEP + "\n");
+        tape.print();
+    }
+
+    public ASTNode getNextInstruction() {
+        if (ip >= 0 && ip < statements.size()) {
+            return statements.get(ip);
+        }
+        return null;
+    }
+
+    protected RuntimeException error(ExecutionStatus status, String msg) {
+        this.status = status;
+        return new RuntimeException(msg);
     }
 }
 

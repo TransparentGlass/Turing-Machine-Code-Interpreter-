@@ -18,8 +18,11 @@ public class Main {
             RunConfiguration configuration = resolveConfiguration(args);
             String source = Files.readString(Path.of(configuration.programFile),
                     StandardCharsets.UTF_8);
+
+            
             com.tmci.lexer.Scanner scanner = new com.tmci.lexer.Scanner(source);
             List<Token> tokens = scanner.scanTokens();
+            
             Parser parser = new Parser(tokens);
             ProgramNode program = (ProgramNode) parser.parse_program();
 

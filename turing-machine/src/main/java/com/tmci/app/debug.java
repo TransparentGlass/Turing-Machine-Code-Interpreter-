@@ -6,7 +6,6 @@ import java.util.Scanner;
 
 import com.tmci.parser.ASTNode;
 import com.tmci.runtime.Execute;
-import com.tmci.runtime.ExecutionStatus;
 
 public class debug extends Execute {
     private final Scanner input = new Scanner(System.in);
@@ -26,10 +25,10 @@ public class debug extends Execute {
         printConfiguration(getNextInstruction());
 
         while (status == DebugStatus.RUNNING) {
-            System.out.println("[s/Enter = step | w = run | e = reset | r = stop] \n");
+            System.out.println("[Enter = step | w = run | e = reset | r = stop] \n");
             String command;
             try {
-                command = input.next();
+                command = input.nextLine();
             } catch (RuntimeException exception) {
                 status = DebugStatus.STOPPED;
                 break;
@@ -53,7 +52,7 @@ public class debug extends Execute {
                 case "r":
                     status = DebugStatus.STOPPED;
                     break;
-                case "s":
+                case "":
                 case "q":
                     if (isTerminal()) {
                         System.out.println("Reset is required before executing again.");
