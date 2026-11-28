@@ -39,7 +39,7 @@ public class debug extends Execute {
         printCurrentLine();
 
         while (status == DebugStatus.RUNNING && super.getExecutionStatus() != ExecutionStatus.SUCCESS) {
-            println("[ q = step | w = run | e = reset | r = stop]");
+            println("[ enter = step | w = run | e = reset | r = stop]");
             super.printResult();
             
             String input = wait_input();
@@ -53,9 +53,9 @@ public class debug extends Execute {
             ASTNode currentAstNode = this.statement.get(super.getIp());
 
             switch (input.toLowerCase()) {
-                case "q": // step
-                    step(currentAstNode);
-                    break;
+                // case "q": // step
+                //     step(currentAstNode);
+                //     break;
 
                 case "w": // run
                     reset();
@@ -70,6 +70,10 @@ public class debug extends Execute {
 
                 case "r": // stop
                     this.status = DebugStatus.STOPPED;
+                    break;
+
+                default:
+                    step(currentAstNode);
                     break;
             }
 
@@ -90,27 +94,35 @@ public class debug extends Execute {
     private void step(ASTNode curr) {
         super.executeStatement(curr);
         println("\n");
-        printCurrentLine();
+        try{
+             printCurrentLine();
+        } catch (IndexOutOfBoundsException e){
+            println("Tape Result:");
+            printResult();
+            throw super.error(super.getExecutionStatus(), "Runtime Error: Reached EOF without HALT");   
+        }
+       
         this.CURRENT_STEP++;
         printSteps();
     }
 
     private void reset() {
         super.setIp(0);
+        this.CURRENT_STEP = 0;
         super.setTape(this.og_tape);
     }
 
     private String wait_input() {
-        return input.next();
+        return input.nextLine();
     }
 
     private boolean validate_input(String s) {
-        if (s.length() != 1) {
-            error("Length of input is > 1");
-            return false;
-        }
+        // if (s.length() != 1) {
+        //     error("Length of input is > 1");
+        //     return false;
+        // }
 
-        if (!"qwer".contains(s)) {
+        if (!"wer".contains(s)) {
             error("Invalid input");
             return false;
         }

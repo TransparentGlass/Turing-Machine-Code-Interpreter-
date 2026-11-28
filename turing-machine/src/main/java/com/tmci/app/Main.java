@@ -22,7 +22,7 @@ public class Main {
     static String path = "D:\\Glass\\CSS\\3rd year\\CSCC 15\\TMCI\\Turing-Machine-Code-Interpreter-\\turing-machine\\src\\test\\java\\com\\tmci\\test_turing.txt";
 
     public static void main(String[] args) throws IOException {
-        tape_data = "101";
+        tape_data = "001";
         String code = getSourceCode(path);
         // runFile(code);
         runDebug(code);

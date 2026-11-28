@@ -54,7 +54,7 @@ public class Execute {
         printSteps();
     }
 
-    private RuntimeException error(ExecutionStatus status, String msg) {
+    protected RuntimeException error(ExecutionStatus status, String msg) {
         this.status = status;
         return new RuntimeException(msg);
     }

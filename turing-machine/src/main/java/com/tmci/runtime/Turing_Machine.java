@@ -36,6 +36,22 @@ public class Turing_Machine {
         } 
 
         System.out.print("\n");
+        printCurrentHead();
+    }
+
+    public void printCurrentHead(){
+        cell now = this.head;
+        while (now != null){
+            if (now.equals(this.current)){
+                System.out.print("^");
+                break;
+            }
+
+            System.out.print(" ");
+            now = now.right;
+        }
+   
+        System.out.print("\n"); 
     }
 
     public cell moveRight(){
