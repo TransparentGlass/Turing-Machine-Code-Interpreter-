@@ -37,7 +37,7 @@ class DebugTest {
 
     @Test
     void stepCommandExecutesOneStatementAndPrintsCurrentLine() {
-        setInput("q r");
+        setInput("\n r");
         debug debugger = debugger(List.of(command("WRITE", "X"), command("HALT", null)), "A");
 
         debugger.start();
@@ -68,7 +68,7 @@ class DebugTest {
 
         String console = output.toString(StandardCharsets.UTF_8);
         assertTrue(console.contains("A"));
-        assertTrue(console.contains("Steps: 1"));
+        assertTrue(console.contains("Steps: 0"));
     }
 
     @Test

@@ -25,7 +25,7 @@ public class debug extends Execute {
         printConfiguration(getNextInstruction());
 
         while (status == DebugStatus.RUNNING) {
-            System.out.println("[Enter = step | w = run | e = reset | r = stop] \n");
+            System.out.println("[Enter/q = step | w = run | e = reset | r = stop] \n");
             String command;
             try {
                 command = input.nextLine();
