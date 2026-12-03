@@ -6,9 +6,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 
-import com.tmci.lexer.Scanner;
 import com.tmci.lexer.Token;
-import com.tmci.parser.ASTNode;
 import com.tmci.parser.Parser;
 import com.tmci.parser.ProgramNode;
 

@@ -5,7 +5,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
-import static com.tmci.lexer.TokenType.*;
+import static com.tmci.lexer.TokenType.EOF;
 
 public class Scanner {
     private final String source;
